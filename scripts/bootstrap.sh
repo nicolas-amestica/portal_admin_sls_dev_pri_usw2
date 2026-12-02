@@ -149,6 +149,23 @@ create_bucket() {
 create_bucket "$BUCKET_DEPLOY" "Artefactos de despliegue Serverless"
 create_bucket "$BUCKET_INFO"   "Documentos e información de programas (PDFs, comprobantes)"
 
+# El bucket de despliegues conserva solo artefactos actuales. Serverless poda
+# directorios anteriores y este ciclo de vida elimina versiones antiguas y
+# cargas incompletas sin tocar el ultimo artefacto de cada servicio.
+aws s3api put-bucket-versioning \
+  --bucket "$BUCKET_DEPLOY" \
+  --profile "$PROFILE" \
+  --versioning-configuration Status=Suspended \
+  --output text &>/dev/null
+
+aws s3api put-bucket-lifecycle-configuration \
+  --bucket "$BUCKET_DEPLOY" \
+  --profile "$PROFILE" \
+  --lifecycle-configuration '{"Rules":[{"ID":"expirar-versiones-no-vigentes","Status":"Enabled","Filter":{"Prefix":""},"NoncurrentVersionExpiration":{"NoncurrentDays":7}},{"ID":"limpiar-marcadores-de-borrado","Status":"Enabled","Filter":{"Prefix":""},"Expiration":{"ExpiredObjectDeleteMarker":true}},{"ID":"abortar-subidas-incompletas","Status":"Enabled","Filter":{"Prefix":""},"AbortIncompleteMultipartUpload":{"DaysAfterInitiation":3}}]}' \
+  --output text &>/dev/null
+
+log_ok "Retención de artefactos configurada: ${BUCKET_DEPLOY}"
+
 # Crear carpetas lógicas en el bucket de info
 for prefix in contratos programas comprobantes inbox-adjuntos fichas-medicas; do
   aws s3api put-object \

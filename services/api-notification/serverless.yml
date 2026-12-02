@@ -37,6 +37,7 @@ provider:
 
   deploymentBucket:
     name: ${self:custom.bucketDeployName}
+    maxPreviousDeploymentArtifacts: 1
 
   iamRoleStatements:
     # X-Ray tracing

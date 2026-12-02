@@ -52,6 +52,7 @@ provider:
 
   deploymentBucket:
     name: sls-deploys-${self:custom.stage}-pri-${self:custom.shortRegion}
+    maxPreviousDeploymentArtifacts: 1
 
   iamRoleStatements:
     - ${file(../../aws/policies/lambda-policy-xray.yml)}

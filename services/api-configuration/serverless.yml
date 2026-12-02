@@ -43,6 +43,7 @@ provider:
   # Repositorio en S3 para desplegar recursos (usa bucket existente)
   deploymentBucket:
     name: ${self:custom.bucketDeployName}
+    maxPreviousDeploymentArtifacts: 1
 
   # Permisos IAM para acceder a DynamoDB y X-Ray
   iamRoleStatements:

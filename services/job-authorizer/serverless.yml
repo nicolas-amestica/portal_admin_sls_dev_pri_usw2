@@ -45,6 +45,7 @@ provider:
   # Repositorio en S3 que se va a usar para desplegar los recursos en CloudFormation
   deploymentBucket:
     name: sls-deploys-${self:custom.stage}-pri-${self:custom.shortRegion}
+    maxPreviousDeploymentArtifacts: 1
 
   environment:
     STAGE: ${self:custom.stage}
